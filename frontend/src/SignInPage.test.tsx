@@ -124,3 +124,12 @@ test('renders nothing from the URL as HTML', () => {
   expect(container.textContent).not.toContain('bold')
   expect(screen.getByRole('status')).toHaveTextContent(/^You have been signed out\.$/)
 })
+
+test('says which email address to use in a hint right after the Email field\'s label', () => {
+  render(<SignInPage />)
+
+  const hint = screen.getByText('Use the email address your Admin added.')
+  expect(hint.tagName).toBe('P')
+  expect(hint).toHaveClass('hint')
+  expect(hint.previousElementSibling).toBe(screen.getByLabelText('Email').closest('label'))
+})

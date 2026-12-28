@@ -30,6 +30,7 @@ export default function SignInPage() {
           <input type="email" name="username" autoComplete="username" value={email} required autoFocus
             onChange={(e) => setEmail(e.target.value)} />
         </label>
+        <p className="hint">Use the email address your Admin added.</p>
         <label>
           Password
           <input type="password" name="password" autoComplete="current-password" value={password} required
