@@ -51,11 +51,18 @@ test('account names are text only, never HTML', () => {
 test('connecting nothing says no account was picked', () => {
   render(<ConnectDone done={{ platformName: 'YouTube', connected: [] }} />)
 
-  expect(screen.getByText('You picked no account.')).toBeInTheDocument()
+  expect(screen.getByText('You picked no account. Close this page, or go back to pick one.')).toBeInTheDocument()
 })
 
 test('connecting an account does not say no account was picked', () => {
   render(<ConnectDone done={{ platformName: 'YouTube', connected: ['@nba'] }} />)
 
-  expect(screen.queryByText('You picked no account.')).not.toBeInTheDocument()
+  expect(screen.queryByText(/You picked no account/)).not.toBeInTheDocument()
+})
+
+test('connecting nothing still links back to the Connect Link, to go back and pick one', () => {
+  render(<ConnectDone done={{ platformName: 'YouTube', connected: [] }} />)
+
+  expect(screen.getByRole('link', { name: 'Connect accounts on another Platform' }))
+    .toHaveAttribute('href', '/connect/link-token-1')
 })
