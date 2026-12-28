@@ -24,7 +24,7 @@ export default function SignInPage() {
       <form className="card" aria-labelledby="sign-in-heading" onSubmit={submit}>
         <h1 id="sign-in-heading">Sign in</h1>
         {failed && <p role="alert" className="error">{failed}</p>}
-        {signedOut && !failed && <p role="status" className="notice">You are signed out.</p>}
+        {signedOut && !failed && <p role="status" className="notice">Signed out.</p>}
         <label>
           Email
           <input type="email" name="username" autoComplete="username" value={email} required autoFocus
@@ -38,7 +38,7 @@ export default function SignInPage() {
             aria-describedby="password-hint"
             onChange={(e) => setPassword(e.target.value)} />
         </label>
-        <Hint id="password-hint" text="Forgot it? Ask your Admin for a new one." />
+        <Hint id="password-hint" text="Forgot it? Ask your Admin." />
         <button type="submit" className="primary">Sign in</button>
       </form>
     </main>

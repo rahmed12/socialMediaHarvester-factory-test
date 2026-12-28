@@ -64,11 +64,11 @@ test('says which email address to use in a hint right after the Email field\'s l
 test('says who to ask for a new password in a hint right after the Password field\'s label', () => {
   render(<SignInPage />)
 
-  const hint = screen.getByText('Forgot it? Ask your Admin for a new one.')
+  const hint = screen.getByText('Forgot it? Ask your Admin.')
   expect(hint).toHaveRole('paragraph')
   expect(hint).toHaveClass('hint')
   expect(screen.getByLabelText('Password').closest('label')?.nextElementSibling).toBe(hint)
-  expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Forgot it? Ask your Admin for a new one.')
+  expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Forgot it? Ask your Admin.')
 })
 
 test('posts the email and password with the CSRF token and opens the app', async () => {
@@ -125,12 +125,12 @@ test('says it could not sign in when the server fails without a problem body', a
   expect(screen.queryByText('Wrong email or password.')).not.toBeInTheDocument()
 })
 
-test('says exactly "You are signed out." as a status after signing out', () => {
+test('says exactly "Signed out." as a status after signing out', () => {
   window.history.replaceState(null, '', '/login?logout')
 
   render(<SignInPage />)
 
-  expect(screen.getByRole('status')).toHaveTextContent(/^You are signed out\.$/)
+  expect(screen.getByRole('status')).toHaveTextContent(/^Signed out\.$/)
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
@@ -142,5 +142,5 @@ test('renders nothing from the URL as HTML', () => {
   expect(container.querySelector('img, b, script')).toBeNull()
   expect(container.textContent).not.toContain('onerror')
   expect(container.textContent).not.toContain('bold')
-  expect(screen.getByRole('status')).toHaveTextContent(/^You are signed out\.$/)
+  expect(screen.getByRole('status')).toHaveTextContent(/^Signed out\.$/)
 })
