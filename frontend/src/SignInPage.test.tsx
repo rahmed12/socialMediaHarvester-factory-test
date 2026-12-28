@@ -54,11 +54,11 @@ test('shows the Sign in heading and the email and password fields with their aut
 test('says which email address to use in a hint right after the Email field\'s label', () => {
   render(<SignInPage />)
 
-  const hint = screen.getByText('Use the email address your Admin added.')
+  const hint = screen.getByText('Use the email address your Admin added for you.')
   expect(hint).toHaveRole('paragraph')
   expect(hint).toHaveClass('hint')
   expect(screen.getByLabelText('Email').closest('label')?.nextElementSibling).toBe(hint)
-  expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Use the email address your Admin added.')
+  expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Use the email address your Admin added for you.')
 })
 
 test('says who to ask for a new password in a hint right after the Password field\'s label', () => {
