@@ -55,7 +55,7 @@ test('says which email address to use in a hint right after the Email field\'s l
   render(<SignInPage />)
 
   const hint = screen.getByText('Use the email address your Admin added.')
-  expect(hint.tagName).toBe('P')
+  expect(hint).toHaveRole('paragraph')
   expect(hint).toHaveClass('hint')
   expect(screen.getByLabelText('Email').closest('label')?.nextElementSibling).toBe(hint)
 })
