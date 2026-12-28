@@ -28,8 +28,10 @@ export default function SignInPage() {
         <label>
           Email
           <input type="email" name="username" autoComplete="username" value={email} required autoFocus
+            aria-describedby="email-hint"
             onChange={(e) => setEmail(e.target.value)} />
         </label>
+        <p id="email-hint" className="hint">Use the email address your Admin added.</p>
         <label>
           Password
           <input type="password" name="password" autoComplete="current-password" value={password} required
