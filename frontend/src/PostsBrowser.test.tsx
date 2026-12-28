@@ -138,7 +138,7 @@ test.each([
 
     expect(await screen.findByRole('alert')).toHaveTextContent(REVERSED_RANGE_DETAIL)
     expect(screen.queryByRole('button', { name: 'NBA Christmas Day Postgame Show' })).not.toBeInTheDocument()
-    expect(screen.queryByText('No Posts match these filters.')).not.toBeInTheDocument()
+    expect(screen.queryByText('No Posts match these filters. Try fewer filters.')).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Published to'), { target: { value: '2025-12-31' } })
 
@@ -149,11 +149,11 @@ test.each([
 test('when no Post matches the filters, the list says so', async () => {
   render(<PostsBrowser handleId="7" />)
   await screen.findByRole('button', { name: 'NBA Christmas Day Postgame Show' })
-  expect(screen.queryByText('No Posts match these filters.')).not.toBeInTheDocument()
+  expect(screen.queryByText('No Posts match these filters. Try fewer filters.')).not.toBeInTheDocument()
 
   fireEvent.change(screen.getByLabelText('State'), { target: { value: 'UNAVAILABLE' } })
 
-  expect(await screen.findByText('No Posts match these filters.')).toBeInTheDocument()
+  expect(await screen.findByText('No Posts match these filters. Try fewer filters.')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'NBA Christmas Day Postgame Show' })).not.toBeInTheDocument()
 })
 
