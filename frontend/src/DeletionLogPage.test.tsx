@@ -43,11 +43,13 @@ const PLATFORMS = [
 
 let requests: { url: string; body: unknown }[]
 let pending: { platform: string; platformName: string; requestedAt: string }[]
+let lastPurge: typeof PURGES.lastPurge | null
 
 beforeEach(() => {
   forgetCsrfToken()
   requests = []
   pending = []
+  lastPurge = PURGES.lastPurge
   vi.stubGlobal('fetch', vi.fn(async (url: string, options: RequestInit = {}) => {
     const method = options.method ?? 'GET'
     if (url === '/api/csrf') return json({ headerName: 'X-CSRF-TOKEN', token: 'csrf-token' })
@@ -57,7 +59,7 @@ beforeEach(() => {
       pending = [request]
       return json(request, 202)
     }
-    if (url === '/api/purges') return json({ ...PURGES, pendingPlatformPurges: pending })
+    if (url === '/api/purges') return json({ ...PURGES, lastPurge, pendingPlatformPurges: pending })
     if (url === '/api/deletion-log') return json(LOG)
     if (url === '/api/platforms') return json(PLATFORMS)
     return json({ status: 404 }, 404)
@@ -103,6 +105,14 @@ test('a Meta Data Deletion Request\'s entry shows its confirmation code', async 
   expect(row).toHaveTextContent('One person\'s Authorizations')
   expect(row).toHaveTextContent('Meta Data Deletion Request')
   expect(row).toHaveTextContent('Q2hhbmdlZEJ5TWV0YQ')
+})
+
+test('says with a full stop when there was no purge yet', async () => {
+  lastPurge = null
+
+  render(<DeletionLogPage />)
+
+  expect(await screen.findByText('Last purge:', { exact: false })).toHaveTextContent(/^Last purge: none yet\.$/)
 })
 
 test('a whole-Platform purge is asked for only once the Platform\'s name is typed', async () => {
