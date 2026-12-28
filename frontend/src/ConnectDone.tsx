@@ -17,7 +17,7 @@ export function ConnectDone({ done }: { done: AuthorizedHandles }) {
       <h1 id="connect-done-heading">
         {done.connected.length === 0 ? 'Nothing was connected' : `${done.platformName} accounts connected`}
       </h1>
-      {done.connected.length === 0 && <p>You picked no account.</p>}
+      {done.connected.length === 0 && <p>You picked no account. Close this page, or go back to pick one.</p>}
       {done.connected.length > 0 && <ul>{done.connected.map((name) => <li>{name}</li>)}</ul>}
       {linkToken && (
         <p>
