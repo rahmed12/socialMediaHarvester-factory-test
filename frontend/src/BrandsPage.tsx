@@ -44,7 +44,7 @@ export default function BrandsPage({ canChange }: { canChange: boolean }) {
             <tr key={brand.id}>
               <td><Link to={brandPath(brand.id)}>{brand.name}</Link></td>
               <td>
-                {brand.platforms.length === 0 && 'No Handles yet'}
+                {brand.platforms.length === 0 && 'No Handles yet.'}
                 <ul className="platform-counts">
                   {brand.platforms.map((platform) => <PlatformCount key={platform.platform} platform={platform} />)}
                 </ul>
