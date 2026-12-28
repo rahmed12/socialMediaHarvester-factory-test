@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-seq 1 3
+seq 1 5
