@@ -51,6 +51,15 @@ test('shows the Sign in heading and the email and password fields with their aut
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })
 
+test('says which email address to use in a hint right after the Email field\'s label', () => {
+  render(<SignInPage />)
+
+  const hint = screen.getByText('Use the email address your Admin added.')
+  expect(hint.tagName).toBe('P')
+  expect(hint).toHaveClass('hint')
+  expect(screen.getByLabelText('Email').closest('label')?.nextElementSibling).toBe(hint)
+})
+
 test('posts the email and password with the CSRF token and opens the app', async () => {
   render(<SignInPage />)
 
