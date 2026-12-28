@@ -31,7 +31,7 @@ export default function SignInPage() {
             aria-describedby="email-hint"
             onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <Hint id="email-hint" text="Use the email address your Admin added." />
+        <Hint id="email-hint" text="Use the email address your Admin added for you." />
         <label>
           Password
           <input type="password" name="password" autoComplete="current-password" value={password} required
