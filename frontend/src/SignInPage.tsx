@@ -38,7 +38,7 @@ export default function SignInPage() {
             aria-describedby="password-hint"
             onChange={(e) => setPassword(e.target.value)} />
         </label>
-        <Hint id="password-hint" text="Forgot it? Ask your Admin for a new one." />
+        <Hint id="password-hint" text="Forgot it? Ask your Admin." />
         <button type="submit" className="primary">Sign in</button>
       </form>
     </main>
