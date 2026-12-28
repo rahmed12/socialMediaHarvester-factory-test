@@ -18,17 +18,23 @@ beforeEach(() => {
   }))
 })
 
+const DATA_API = {
+  platform: 'youtube', platformName: 'YouTube', api: 'data-api', used: 1234, cap: 10000, reserve: 1000,
+  resetsAt: '2026-01-01T08:00:00Z',
+}
+
 function rateLimits() {
   return json([
-      {
-        platform: 'youtube', platformName: 'YouTube', api: 'data-api', used: 1234, cap: 10000, reserve: 1000,
-        resetsAt: '2026-01-01T08:00:00Z',
-      },
+      DATA_API,
       {
         platform: 'youtube', platformName: 'YouTube', api: 'analytics-api', used: 12, cap: 5000, reserve: 500,
         resetsAt: '2026-01-01T08:00:00Z',
       },
     ])
+}
+
+function serveOnly(rateLimit: typeof DATA_API) {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => json(url === '/api/rate-limits' ? [rateLimit] : [])))
 }
 
 afterEach(() => {
@@ -62,10 +68,7 @@ test('shows what is left of each Rate Limit right after its cap', async () => {
 })
 
 test('shows nothing left, not a negative number, when more is used than the cap', async () => {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => json(url === '/api/rate-limits' ? [{
-    platform: 'youtube', platformName: 'YouTube', api: 'data-api', used: 10500, cap: 10000, reserve: 1000,
-    resetsAt: '2026-01-01T08:00:00Z',
-  }] : [])))
+  serveOnly({ ...DATA_API, used: DATA_API.cap + 500 })
 
   render(<RateLimitsPage />)
 
@@ -84,10 +87,7 @@ test('draws each Rate Limit\'s use as a bar that turns amber once runs reach the
 })
 
 test('shows an API it has no name for by its key', async () => {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => json(url === '/api/rate-limits' ? [{
-    platform: 'youtube', platformName: 'YouTube', api: 'reporting-api', used: 1, cap: 10, reserve: 1,
-    resetsAt: '2026-01-01T08:00:00Z',
-  }] : [])))
+  serveOnly({ ...DATA_API, api: 'reporting-api' })
 
   render(<RateLimitsPage />)
 
