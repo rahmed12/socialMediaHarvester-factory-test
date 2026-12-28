@@ -279,7 +279,7 @@ test('signing out shows the sign-in page saying so', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
-  expect(await screen.findByRole('status')).toHaveTextContent('You are signed out.')
+  expect(await screen.findByRole('status')).toHaveTextContent('Signed out.')
   expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
   expect(screen.queryByText('admin.one')).not.toBeInTheDocument()
   const [, request] = present(vi.mocked(fetch).mock.calls.find(([url]) => url === '/logout'))

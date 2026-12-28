@@ -125,12 +125,12 @@ test('says it could not sign in when the server fails without a problem body', a
   expect(screen.queryByText('Wrong email or password.')).not.toBeInTheDocument()
 })
 
-test('says exactly "You are signed out." as a status after signing out', () => {
+test('says exactly "Signed out." as a status after signing out', () => {
   window.history.replaceState(null, '', '/login?logout')
 
   render(<SignInPage />)
 
-  expect(screen.getByRole('status')).toHaveTextContent(/^You are signed out\.$/)
+  expect(screen.getByRole('status')).toHaveTextContent(/^Signed out\.$/)
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
@@ -142,5 +142,5 @@ test('renders nothing from the URL as HTML', () => {
   expect(container.querySelector('img, b, script')).toBeNull()
   expect(container.textContent).not.toContain('onerror')
   expect(container.textContent).not.toContain('bold')
-  expect(screen.getByRole('status')).toHaveTextContent(/^You are signed out\.$/)
+  expect(screen.getByRole('status')).toHaveTextContent(/^Signed out\.$/)
 })
