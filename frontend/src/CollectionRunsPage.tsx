@@ -47,7 +47,7 @@ export default function CollectionRunsPage() {
         <>
           <h2 id="queue-heading">Queue</h2>
           {runs.queued.length === 0
-            ? <p>No runs waiting.</p>
+            ? <p>No runs are waiting.</p>
             : <RunsTable labelledBy="queue-heading" runs={runs.queued} queued />}
           <h2 id="recent-heading">Recent runs</h2>
           {runs.recent.length === 0

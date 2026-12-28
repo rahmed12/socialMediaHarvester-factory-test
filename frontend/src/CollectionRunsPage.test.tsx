@@ -56,6 +56,6 @@ test('with no runs the screen says the queue is empty and no Collection Runs hav
   render(<CollectionRunsPage />)
 
   expect(await screen.findByText('No Collection Runs yet.')).toBeInTheDocument()
-  expect(screen.getByText('No runs waiting.')).toBeInTheDocument()
+  expect(screen.getByText('No runs are waiting.')).toBeInTheDocument()
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })
