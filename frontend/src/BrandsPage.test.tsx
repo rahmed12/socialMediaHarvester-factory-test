@@ -99,3 +99,11 @@ test('an Admin adds a Brand', async () => {
   expect(await screen.findByRole('link', { name: 'adidas' })).toBeInTheDocument()
   expect(requests).toEqual([{ method: 'POST', url: '/api/brands', body: { name: 'adidas' } }])
 })
+
+test('a Brand without Handles says so, with a full stop', async () => {
+  brands = [{ id: 1, name: 'NBA', platforms: [] }]
+  render(<BrandsPage canChange={false} />)
+
+  const row = present((await screen.findByRole('link', { name: 'NBA' })).closest('tr'))
+  expect(within(row).getByText('No Handles yet.')).toBeInTheDocument()
+})
