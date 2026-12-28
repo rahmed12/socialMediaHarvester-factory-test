@@ -37,7 +37,7 @@ test('signing out ends the session and says so', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Sign out' }).click()
 
-  await expect(page.getByRole('status')).toHaveText('You are signed out.')
+  await expect(page.getByRole('status')).toHaveText('Signed out.')
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
   const me = await page.request.get('/api/me')
   expect(me.status()).toBe(401)
