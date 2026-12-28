@@ -60,6 +60,8 @@ export interface ReviewResult {
 }
 
 export interface LoopFacts extends PullRequestHistory {
+  /** Whether a finding left for the implementer starts one: only on the factory's own work (isTheFactorysToChange, chain.ts). */
+  implementerFollows: boolean;
   /** The result of the review this run just finished. */
   review: ReviewResult | null;
 }
@@ -83,10 +85,20 @@ const leftForAPerson = (finding: Finding): finding is Stopping => !finding.fixed
 /** One it left for the implementer: anything else it did not fix. */
 const leftForTheImplementer = ({ fixed, stop }: Finding) => !fixed && stop === null;
 
+/** Its summary inside a sentence, without the full stop the agent may have ended it with. */
+const inASentence = ({ summary }: Pick<Finding, "summary">) => summary.replace(/\.$/, "");
+
 /** A finding left for a person, as the stop's reason and the verdict's `## Stops` name it. */
-const withItsReason = ({ summary, stop }: Stopping) => `${summary} (${STOP_REASONS[stop]})`;
+const withItsReason = (finding: Stopping) => `${inASentence(finding)} (${STOP_REASONS[finding.stop]})`;
 
 const NO_OPTION = "The review named no option.";
+
+/** What introduces the option the factory proposes to a person. */
+const WOULD_TAKE = "The factory would take";
+
+/** The findings as a stop lists them, each with the option the factory would take. */
+const withOptions = <F extends Finding>(findings: F[], named: (finding: F) => string) =>
+  findings.map((finding) => `- ${named(finding)}. ${finding.answer ? `${WOULD_TAKE}: ${finding.answer}` : NO_OPTION}`).join("\n");
 
 /**
  * What a review's result says, whatever CI does. `left`: it left findings for
@@ -96,7 +108,7 @@ const NO_OPTION = "The review named no option.";
  */
 export type Judged =
   | { verdict: "stop"; reason: string }
-  | { verdict: "left"; reason: string }
+  | { verdict: "left"; reason: string; findings: Finding[] }
   | { verdict: "fixed"; reason: string; fixed: string }
   | { verdict: "passed"; reason: string; risk: Risk | null; door: Door | null };
 
@@ -108,10 +120,7 @@ export function judge(review: ReviewResult | null): Judged {
     return {
       verdict: "stop",
       reason:
-        `The ${reviewOf} left ${count(left.length, "finding")} for a person:\n\n` +
-        left
-          .map((finding) => `- ${withItsReason(finding)}. ${finding.answer ? `The factory would take: ${finding.answer}` : NO_OPTION}`)
-          .join("\n"),
+        `The ${reviewOf} left ${count(left.length, "finding")} for a person:\n\n` + withOptions(left, withItsReason),
     };
   }
   const forTheImplementer = review.findings.filter(leftForTheImplementer);
@@ -120,7 +129,8 @@ export function judge(review: ReviewResult | null): Judged {
       verdict: "left",
       reason:
         `${reviewOf} left ${count(forTheImplementer.length, "finding")} for the implementer: ` +
-        forTheImplementer.map(({ summary }) => summary).join("; "),
+        forTheImplementer.map(inASentence).join("; "),
+      findings: forTheImplementer,
     };
   }
   const serious = review.findings.filter((finding) => finding.severity === "serious");
@@ -128,7 +138,7 @@ export function judge(review: ReviewResult | null): Judged {
     return {
       verdict: "fixed",
       reason: `${reviewOf} fixed ${count(serious.length, "serious finding")}`,
-      fixed: serious.map((finding) => finding.summary).join("; "),
+      fixed: serious.map(inASentence).join("; "),
     };
   }
   // The result comes from the agent's job, so only a known risk or door counts.
@@ -154,6 +164,14 @@ export function nextLoopStep(facts: LoopFacts): LoopStep {
   const { review } = facts;
   const judged = judge(review);
   if (judged.verdict === "stop" || !review) return { action: "stop", reason: judged.reason };
+  if (judged.verdict === "left" && !facts.implementerFollows) {
+    return {
+      action: "stop",
+      reason:
+        `The review of ${short(review.reviewedCommit)} left ${count(judged.findings.length, "finding")}, and no implementer ` +
+        `starts by itself on this pull request:\n\n${withOptions(judged.findings, inASentence)}`,
+    };
+  }
   if (judged.verdict === "fixed" || judged.verdict === "left") {
     const rounds = roundsUsed(facts);
     if (rounds.length >= EXTRA_ROUNDS) {
@@ -195,7 +213,7 @@ export interface VerdictFinding extends Finding {
 
 /** What a finding left says under its summary: its comment, then the answer or the option. The inline comment is the same text. */
 export function commentOn({ body, stop, answer }: VerdictFinding): string {
-  const label = stop ? "The factory would take" : "Answer";
+  const label = stop ? WOULD_TAKE : "Answer";
   const last = answer ? `**${label}:** ${answer}` : stop ? NO_OPTION : null;
   return [body, last].filter((part) => part !== null).join("\n\n");
 }
