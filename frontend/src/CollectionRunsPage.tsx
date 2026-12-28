@@ -50,7 +50,7 @@ export default function CollectionRunsPage() {
             ? <p>No runs are waiting.</p>
             : (
               <>
-                <p>{waiting(runs.queued.length)}</p>
+                <p>{waitingMessage(runs.queued.length)}</p>
                 <RunsTable labelledBy="queue-heading" runs={runs.queued} queued />
               </>
             )}
@@ -101,7 +101,7 @@ function RunsTable({ labelledBy, runs, queued = false }: { labelledBy: string; r
   )
 }
 
-function waiting(count: number): string {
+function waitingMessage(count: number): string {
   return count === 1 ? '1 run is waiting.' : `${count} runs are waiting.`
 }
 
