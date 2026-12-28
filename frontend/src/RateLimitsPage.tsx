@@ -44,6 +44,7 @@ export default function RateLimitsPage() {
             <th>API</th>
             <th>Used</th>
             <th>Cap</th>
+            <th>Left</th>
             <th>Reserve</th>
             <th>Resets at</th>
           </tr>
@@ -65,6 +66,7 @@ export default function RateLimitsPage() {
                 />
               </td>
               <td>{number.format(rateLimit.cap)}</td>
+              <td>{number.format(left(rateLimit))}</td>
               <td>{number.format(rateLimit.reserve)}</td>
               <td>{new Date(rateLimit.resetsAt).toLocaleString()}</td>
             </tr>
@@ -98,6 +100,11 @@ export default function RateLimitsPage() {
 
 function usage(rateLimit: RateLimit) {
   return `${rateLimit.platformName} ${apiName(rateLimit)}: ${number.format(rateLimit.used)} of ${number.format(rateLimit.cap)} used`
+}
+
+// Used can be above the cap; nothing is left then, not a negative amount.
+function left(rateLimit: RateLimit) {
+  return Math.max(0, rateLimit.cap - rateLimit.used)
 }
 
 function apiName(rateLimit: RateLimit) {
