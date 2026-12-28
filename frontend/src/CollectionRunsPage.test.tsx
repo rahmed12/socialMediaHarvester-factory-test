@@ -17,13 +17,17 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
-beforeEach(() => {
-  forgetCsrfToken()
+function serveRuns(runs: { queued: unknown[], recent: unknown[] }) {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-    if (url === '/api/collection-runs') return json({ queued: [QUEUED], recent: [RUN] })
+    if (url === '/api/collection-runs') return json(runs)
     if (url === '/api/platforms') return json([{ key: 'youtube', name: 'YouTube', enabled: true }])
     return new Response(null, { status: 404 })
   }))
+}
+
+beforeEach(() => {
+  forgetCsrfToken()
+  serveRuns({ queued: [QUEUED], recent: [RUN] })
 })
 
 afterEach(() => {
@@ -44,4 +48,14 @@ test('the screen shows the queue and the recent runs, each with its Handle, Bran
   expect(within(ended).getByText('Manual')).toBeInTheDocument()
   expect(within(ended).getByText('4')).toBeInTheDocument()
   expect(await screen.findByRole('button', { name: 'Start Manual Run for a whole Platform' })).toBeInTheDocument()
+})
+
+test('with no runs the screen says the queue is empty and no Collection Runs have started', async () => {
+  serveRuns({ queued: [], recent: [] })
+
+  render(<CollectionRunsPage />)
+
+  expect(await screen.findByText('No Collection Runs yet.')).toBeInTheDocument()
+  expect(screen.getByText('No runs waiting.')).toBeInTheDocument()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })
