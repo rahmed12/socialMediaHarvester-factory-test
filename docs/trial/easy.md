@@ -1,1 +1,1 @@
-Another text, made to conflict.
+Both texts, settled by hand.
