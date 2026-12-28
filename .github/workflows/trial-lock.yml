@@ -1,0 +1,31 @@
+name: Trial lock
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions: {}
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  as-now:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - run: gh pr comment 176 --body "Trial 291, as now, by GraphQL"
+      - if: always()
+        run: gh api repos/$GH_REPO/issues/176/comments -f body="Trial 291, as now, by REST" --silent
+      - if: always()
+        run: gh issue comment 173 --body "Trial 291, a locked issue"
+  contents-write:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - run: gh pr comment 176 --body "Trial 291, with contents write, by GraphQL"
+      - if: always()
+        run: gh api repos/$GH_REPO/issues/176/comments -f body="Trial 291, with contents write, by REST" --silent
