@@ -77,6 +77,9 @@ function underway(t: Test) {
         GH_REPO: "o/r",
         PR_NUMBER: "900",
         ISSUE_NUMBER: "900",
+        GITHUB_SHA: HEAD,
+        DEFAULT_BRANCH: "main",
+        SPEC: "",
         BRANCH: "agent/issue-101-1",
         FALLBACK_BRANCH: "agent/issue-101-1-7",
         RUN_URL: "https://github.test/runs/1",
@@ -128,6 +131,9 @@ const STOPS: Record<string, (it: Underway) => void> = {
   "an implementer that failed": (it) => it.run(stepScript("agent-implement-pr.yml", "Report back on the pull request"), FAILED),
   "an implementer whose report failed": (it) =>
     it.run(stepScript("agent-implement-pr.yml", "Stop for a person when reporting or the review's start failed")),
+  "a merge step that stops": (it) =>
+    it.run(stepScript("agent-merge.yml", "Report back on the pull request"), { JOB_RESULT: "success", ACTION: "stop", REASON: "CI failed." }),
+  "a merge step whose report failed": (it) => it.run(stepScript("agent-merge.yml", "Stop for a person when reporting failed")),
   "a conflict before the review": (it) => it.run(".github/actions/send-to-review/send-to-review 900"),
 };
 const byThePerson = (it: Underway) => void it.add(STOP);
