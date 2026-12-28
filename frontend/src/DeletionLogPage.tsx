@@ -144,7 +144,7 @@ export default function DeletionLogPage() {
           <p>
             Last purge: {purges.lastPurge
               ? `${STATUSES[purges.lastPurge.status]}, started ${when(purges.lastPurge.startedAt)}`
-              : 'none yet'}
+              : 'none yet.'}
           </p>
           <p>Next purge: {when(purges.nextPurgeAt)}</p>
           <table aria-label="Recent purges">
