@@ -108,7 +108,7 @@ test("the next ticket gets agent:implement, off first, so a label left by a lost
   const built = specRun(t, spec());
 
   assert.equal(built.status, 0, built.stderr);
-  assert.deepEqual(built.calls, [...off("issue", 101, "agent:in-progress", "agent:implement"), on("issue", 101, "agent:implement")]);
+  assert.deepEqual(built.calls, [...off("issue", 101, "agent:implement"), on("issue", 101, "agent:implement")]);
   assert.match(built.read("output"), /^mode=build$/m);
 });
 
@@ -119,7 +119,7 @@ test("the spec's branch is there before its first ticket gets agent:implement", 
   assert.equal(status, 0, stderr);
   assert.deepEqual(calls, [
     `api --method POST repos/o/r/git/refs -f ref=refs/heads/agent/spec-100 -f sha=${MAIN} --silent`,
-    ...off("issue", 101, "agent:in-progress", "agent:implement"),
+    ...off("issue", 101, "agent:implement"),
     on("issue", 101, "agent:implement"),
   ]);
   // One that can't be cut keeps the label off: without the branch, the ticket could go into the default branch.
@@ -139,7 +139,7 @@ test("a branch that another run cut a moment ago is used as it is", (t) => {
 test("a stop since the facts were read keeps agent:implement off the ticket, and the spec goes on", (t) => {
   const { calls } = specRun(t, { "issue view 101": { labels: [{ name: "needs-a-human" }] }, ...spec() });
 
-  assert.deepEqual(calls, [...off("issue", 101, "agent:in-progress", "agent:implement"), NEXT]);
+  assert.deepEqual(calls, [...off("issue", 101, "agent:implement"), NEXT]);
 });
 
 test("while a ticket's pull request is on its way, nothing is changed", (t) => {
@@ -156,9 +156,32 @@ test("a spec that cannot go on loses its label first, then says why", (t) => {
   const stopped = specRun(t, stuck);
 
   assert.deepEqual(stopped.calls, [...off("issue", 100, "agent:implement-spec"), "issue comment 100"]);
-  assert.match(stopped.comments, /none can be built: #101 is parked[^]*put `agent:implement-spec` on this spec again/);
+  assert.match(stopped.comments, /none can be built: #101 stopped[^]*put `agent:implement-spec` on this spec again/);
   // Without the label nothing says it again, so a comment that fails must fail the step.
   assert.notEqual(specRun(t, stuck, { FAILS: "issue comment" }).status, 0);
+});
+
+test("a spec that stops says why each ticket stopped, from the factory's last comment there, cut short", (t) => {
+  const said = (body: string) => ({ state: "OPEN", comments: [
+    { url: "https://x.test/1", authorAssociation: "OWNER", body },
+    { url: "https://x.test/2", authorAssociation: "OWNER", body: "Mine." },
+  ] });
+  const github = {
+    "pr view 900": said("CI failed.\n\n`factory:status`"),
+    ...spec({
+      tickets: [ticket(101, { labels: labels("needs-a-human") }), ticket(102, { labels: labels("needs-a-human") })],
+      into: [pullRequest({ labels: [{ name: "needs-a-human" }] })], events: { "issues/900/events": [] },
+    }),
+    "issue view 102": said(`The build failed.${"x".repeat(2000)}\n\n\`factory:status\``),
+  };
+  const { status, stderr, calls, comments } = specRun(t, github);
+
+  assert.equal(status, 0, stderr);
+  assert.deepEqual(calls, [...off("issue", 100, "agent:implement-spec"), "issue comment 100"]);
+  assert.match(comments, /last status on #900\]\(https:\/\/x\.test\/1\):\n\n> CI failed\.[^]*last status on #102\]\(https:\/\/x\.test\/1\):\n\n> The build failed\./);
+  assert.ok(comments.length < 2000 && !comments.includes("Mine."));
+  // The label is off already, so a reason that can't be read must not keep the stop from being said.
+  assert.match(specRun(t, github, { FAILS: "pr view 900" }).comments, /none can be built[^]*The build failed/);
 });
 
 test("a merged pull request's open ticket is closed, not built, and the spec goes on", (t) => {
@@ -178,7 +201,8 @@ test("a stopped pull request parks its ticket with the reason, and the spec goes
 
 test("a ticket whose build was lost three times is parked, with the lost run's labels off", (t) => {
   const starts = ["01", "02", "03"].map((day) => ({ createdAt: `2026-12-${day}T10:00:00Z`, label: { name: "agent:implement" } }));
-  const parked = specRun(t, spec({ tickets: [ticket(101, { labels: labels("agent:implement"), labelings: { nodes: starts } })] }));
+  const running = { createdAt: "2026-12-03T10:01:00Z", label: { name: "agent:in-progress" } };
+  const parked = specRun(t, spec({ tickets: [ticket(101, { labels: labels("agent:in-progress", "agent:implement"), labelings: { nodes: [...starts, running] } })] }));
 
   assert.deepEqual(parked.calls, ["issue comment 101", ...off("issue", 101, "agent:implement", "agent:in-progress"), on("issue", 101, "needs-a-human"), NEXT]);
 });
