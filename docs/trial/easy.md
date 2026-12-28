@@ -1,1 +1,1 @@
-E
+Both texts, settled by hand.
