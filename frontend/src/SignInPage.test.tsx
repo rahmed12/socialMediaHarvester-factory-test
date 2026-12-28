@@ -61,6 +61,16 @@ test('says which email address to use in a hint right after the Email field\'s l
   expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Use the email address your Admin added.')
 })
 
+test('says who to ask for a new password in a hint right after the Password field\'s label', () => {
+  render(<SignInPage />)
+
+  const hint = screen.getByText('Forgot it? Ask your Admin for a new one.')
+  expect(hint).toHaveRole('paragraph')
+  expect(hint).toHaveClass('hint')
+  expect(screen.getByLabelText('Password').closest('label')?.nextElementSibling).toBe(hint)
+  expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Forgot it? Ask your Admin for a new one.')
+})
+
 test('posts the email and password with the CSRF token and opens the app', async () => {
   render(<SignInPage />)
 

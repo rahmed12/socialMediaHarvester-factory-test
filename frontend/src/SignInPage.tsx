@@ -31,14 +31,20 @@ export default function SignInPage() {
             aria-describedby="email-hint"
             onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <p id="email-hint" className="hint">Use the email address your Admin added.</p>
+        <Hint id="email-hint" text="Use the email address your Admin added." />
         <label>
           Password
           <input type="password" name="password" autoComplete="current-password" value={password} required
+            aria-describedby="password-hint"
             onChange={(e) => setPassword(e.target.value)} />
         </label>
+        <Hint id="password-hint" text="Forgot it? Ask your Admin for a new one." />
         <button type="submit" className="primary">Sign in</button>
       </form>
     </main>
   )
+}
+
+function Hint({ id, text }: { id: string; text: string }) {
+  return <p id={id} className="hint">{text}</p>
 }
