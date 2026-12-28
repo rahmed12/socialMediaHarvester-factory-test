@@ -57,5 +57,22 @@ test('with no runs the screen says the queue is empty and no Collection Runs hav
 
   expect(await screen.findByText('No Collection Runs yet.')).toBeInTheDocument()
   expect(screen.getByText('No runs are waiting.')).toBeInTheDocument()
+  expect(screen.queryByText(/^\d+ runs? (is|are) waiting\.$/)).not.toBeInTheDocument()
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})
+
+test('with one run queued the screen says one run is waiting', async () => {
+  render(<CollectionRunsPage />)
+
+  expect(await screen.findByText('1 run is waiting.')).toBeInTheDocument()
+  expect(screen.getByRole('table', { name: 'Queue' })).toBeInTheDocument()
+})
+
+test('with three runs queued the screen says three runs are waiting', async () => {
+  serveRuns({ queued: [QUEUED, { ...QUEUED, id: 5 }, { ...QUEUED, id: 6 }], recent: [RUN] })
+
+  render(<CollectionRunsPage />)
+
+  expect(await screen.findByText('3 runs are waiting.')).toBeInTheDocument()
+  expect(screen.getByRole('table', { name: 'Queue' })).toBeInTheDocument()
 })

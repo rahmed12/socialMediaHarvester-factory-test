@@ -48,7 +48,12 @@ export default function CollectionRunsPage() {
           <h2 id="queue-heading">Queue</h2>
           {runs.queued.length === 0
             ? <p>No runs are waiting.</p>
-            : <RunsTable labelledBy="queue-heading" runs={runs.queued} queued />}
+            : (
+              <>
+                <p>{waiting(runs.queued.length)}</p>
+                <RunsTable labelledBy="queue-heading" runs={runs.queued} queued />
+              </>
+            )}
           <h2 id="recent-heading">Recent runs</h2>
           {runs.recent.length === 0
             ? <p>No Collection Runs yet.</p>
@@ -94,6 +99,10 @@ function RunsTable({ labelledBy, runs, queued = false }: { labelledBy: string; r
       </tbody>
     </table>
   )
+}
+
+function waiting(count: number): string {
+  return count === 1 ? '1 run is waiting.' : `${count} runs are waiting.`
 }
 
 function when(instant: string | null): string {
