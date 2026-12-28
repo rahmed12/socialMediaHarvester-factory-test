@@ -44,6 +44,7 @@ if (/^(pr|issue) edit /.test(line)) {
     state.labelsAdded.push({ label, at: new Date(Date.parse("${NOW}") + state.labelsAdded.length * 60000).toISOString() });
   }
 } else if (/^(pr|issue) comment /.test(line)) state.comments += 1;
+else if (/^issue view /.test(line)) answer({ labels: named });
 else if (/^pr view /.test(line)) {
   answer({ state: "OPEN", isDraft: true, headRefOid: "${HEAD}", headRefName: "agent/issue-101-1", baseRefName: "main",
     isCrossRepository: false, mergeable: "CONFLICTING", changedFiles: 1, labels: named });
@@ -154,12 +155,13 @@ function everyWayOnWorks(it: Underway, what: string) {
   it.write("state.json", stopped);
   assert.ok(it.add("agent:merge"));
   const { labels, labelsAdded } = it.state();
-  const merge = nextMergeStep({
+  const step = (labels: string[]) => nextMergeStep({
     now: NOW, headSince: NOW, unknownSince: null, approved: null, refused: 0, defaultBranch: "main", labelsAdded,
     ci: { commit: HEAD, conclusion: "success", startedAt: NOW, url: "https://github.test/runs/2" },
     pullRequest: { state: "OPEN", head: HEAD, headRefName: "agent/issue-101-1", baseRefName: "main", isCrossRepository: false, mergeable: "MERGEABLE", labels },
   });
-  assert.equal(merge.action, "merge", `${what}: ${merge.reason}`);
+  assert.equal(step(labels).action, "unpark", what);
+  assert.equal(step(labels.filter((label) => label !== STOP)).action, "merge", what);
 }
 
 describe("a pull request stopped with a label queued", () => {

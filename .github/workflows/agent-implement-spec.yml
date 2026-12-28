@@ -25,7 +25,7 @@ name: Agent — Implement A Spec
 #     close          a ticket whose pull request merged, but is still open
 #     park           `needs-a-human` on a ticket whose pull request stopped
 #     resume,        a pull request whose run was lost: a fresh review, or,
-#     give-up        after three, `needs-a-human`
+#     give-up        after three or with a stop on its ticket, `needs-a-human`
 #     create-tickets a spec without tickets: an agent writes them by the
 #                    `to-tickets` skill's rules, and `publish-tickets` checks
 #                    and creates them as the spec's sub-issues
@@ -165,11 +165,33 @@ jobs:
             gh workflow run agent-implement-spec.yml --ref "$DEFAULT_BRANCH" -f spec_issue="$SPEC" \
               || echo "::warning::Could not start spec #${SPEC}'s next step; its next timer run does."
           }
+          # `agent:in-progress` of a ticket's lost build. One that went on since the facts were read is a new run's, or a
+          # person's: without it, another ticket would start beside that.
+          clear_lost_build() {
+            jq -e --argjson ticket "$ticket" '.tickets[] | select(.number == $ticket) | .labels | index("agent:in-progress")' \
+              "$RUNNER_TEMP/facts.json" > /dev/null || return 0
+            gh issue edit "$ticket" --remove-label "agent:in-progress" || true
+          }
           # A lost run's labels: left on, one would start nothing when it is added again.
           clear_pull_request() {
             for label in agent:in-progress agent:merge agent:implement agent:review; do
               gh pr edit "$pr" --remove-label "$label" || true
             done
+          }
+
+          # last_status <pr or issue> <number> <most characters>: the factory's last status on an open one, quoted. Cut
+          # short, since one can end in a long CI log.
+          last_status() {
+            gh "$1" view "$2" --json comments,state > "$RUNNER_TEMP/stopped.json" || return 1
+            jq -r --arg number "$2" --argjson most "$3" -L .github/actions/render-issue '
+              include "closing-tags";
+              select(.state == "OPEN")
+              | [ .comments[]
+                | select(.authorAssociation | IN("OWNER", "MEMBER", "COLLABORATOR"))
+                | select(.body | tagged("factory:status")) ]
+              | last // empty
+              | "\n[The factory\u0027s last status on #\($number)](\(.url)):\n\n"
+                + (.body[:$most] | split("\n") | map("> " + .) | join("\n"))' "$RUNNER_TEMP/stopped.json"
           }
 
           # A fresh clone of this repository does not have these labels yet.
@@ -185,11 +207,12 @@ jobs:
               # Before the label: agent-implement.yml builds a ticket into the default branch when its spec has no branch
               # and lost its label meanwhile.
               if [ "$(jq .branchExists "$RUNNER_TEMP/facts.json")" != true ]; then .github/actions/spec-facts/cut-branch "$SPEC"; fi
-              for label in agent:in-progress agent:implement; do gh issue edit "$ticket" --remove-label "$label" || true; done
+              clear_lost_build
+              gh issue edit "$ticket" --remove-label "agent:implement" || true
               # Read last: agent-implement.yml takes off a `needs-a-human` that is older than its label.
               on="$(gh issue view "$ticket" --json labels --jq '.labels[].name')"
-              if grep -qx "needs-a-human" <<< "$on"; then
-                echo "::notice::#${ticket} got needs-a-human meanwhile, so it is not built, and the spec goes on without it."
+              if meanwhile="$(grep -xm1 -e "needs-a-human" -e "agent:in-progress" <<< "$on")"; then
+                echo "::notice::#${ticket} got ${meanwhile} meanwhile, so nothing is started on it, and the spec's next run looks again."
                 go_on
                 exit 0
               fi
@@ -201,19 +224,8 @@ jobs:
               ;;
             park)
               : > "$RUNNER_TEMP/why.md"
-              if [ -n "$pr" ]; then
-                # On an open one the factory's last status is the stop. Cut short, since one can end in a long CI log.
-                gh pr view "$pr" --json comments,state > "$RUNNER_TEMP/stopped.json"
-                jq -r -L .github/actions/render-issue '
-                  include "closing-tags";
-                  select(.state == "OPEN")
-                  | [ .comments[]
-                    | select(.authorAssociation | IN("OWNER", "MEMBER", "COLLABORATOR"))
-                    | select(.body | tagged("factory:status")) ]
-                  | last // empty
-                  | "\n[The factory\u0027s last status there](\(.url)):\n\n"
-                    + (.body[:3000] | split("\n") | map("> " + .) | join("\n"))' "$RUNNER_TEMP/stopped.json" > "$RUNNER_TEMP/why.md"
-              fi
+              # On an open one the factory's last status is the stop.
+              if [ -n "$pr" ]; then last_status pr "$pr" 3000 > "$RUNNER_TEMP/why.md"; fi
               {
                 echo "${reason} The tickets that do not depend on it are still built. $(jq -r .todo "$answer")"
                 cat "$RUNNER_TEMP/why.md"
@@ -222,7 +234,7 @@ jobs:
               gh issue comment "$ticket" --body-file "$said"
               gh issue edit "$ticket" --remove-label "agent:implement" || true
               # Only a lost build's: with a pull request, a person can be working on the ticket.
-              [ -n "$pr" ] || gh issue edit "$ticket" --remove-label "agent:in-progress" || true
+              [ -n "$pr" ] || clear_lost_build
               gh issue edit "$ticket" --add-label "needs-a-human"
               go_on
               ;;
@@ -244,7 +256,12 @@ jobs:
             stop)
               # First, so it is said once: `failed` says it when the comment can't be posted.
               gh issue edit "$SPEC" --remove-label "agent:implement-spec"
-              printf '%s\n\n%s\n' "$reason" "$(jq -r .todo "$answer") Then put \`agent:implement-spec\` on this spec again." | write
+              {
+                printf '%s\n\n%s\n' "$reason" "$(jq -r .todo "$answer") Then put \`agent:implement-spec\` on this spec again."
+                while read -r kind number; do
+                  last_status "$kind" "$number" 500 || echo "::warning::Could not read why #${number} stopped." >&2
+                done < <(jq -r '.stopped[]? | "\(.kind) \(.number)"' "$answer")
+              } | write
               gh issue comment "$SPEC" --body-file "$said"
               ;;
             built-by-hand)
