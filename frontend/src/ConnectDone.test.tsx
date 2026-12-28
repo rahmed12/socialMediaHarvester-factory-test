@@ -59,3 +59,10 @@ test('connecting an account does not say no account was picked', () => {
 
   expect(screen.queryByText(/You picked no account/)).not.toBeInTheDocument()
 })
+
+test('connecting nothing still links back to the Connect Link, to go back and pick one', () => {
+  render(<ConnectDone done={{ platformName: 'YouTube', connected: [] }} />)
+
+  expect(screen.getByRole('link', { name: 'Connect accounts on another Platform' }))
+    .toHaveAttribute('href', '/connect/link-token-1')
+})
