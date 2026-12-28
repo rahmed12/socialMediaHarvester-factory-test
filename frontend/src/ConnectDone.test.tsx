@@ -51,11 +51,11 @@ test('account names are text only, never HTML', () => {
 test('connecting nothing says no account was picked', () => {
   render(<ConnectDone done={{ platformName: 'YouTube', connected: [] }} />)
 
-  expect(screen.getByText('You picked no account.')).toBeInTheDocument()
+  expect(screen.getByText('You picked no account. Close this page, or go back to pick one.')).toBeInTheDocument()
 })
 
 test('connecting an account does not say no account was picked', () => {
   render(<ConnectDone done={{ platformName: 'YouTube', connected: ['@nba'] }} />)
 
-  expect(screen.queryByText('You picked no account.')).not.toBeInTheDocument()
+  expect(screen.queryByText(/You picked no account/)).not.toBeInTheDocument()
 })
