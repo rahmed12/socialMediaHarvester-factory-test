@@ -62,6 +62,8 @@ test('with no runs the screen says the queue is empty and no Collection Runs hav
 })
 
 test('with one run queued the screen says one run is waiting', async () => {
+  serveRuns({ queued: [QUEUED], recent: [RUN] })
+
   render(<CollectionRunsPage />)
 
   expect(await screen.findByText('1 run is waiting.')).toBeInTheDocument()
