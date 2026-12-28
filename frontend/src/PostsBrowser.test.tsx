@@ -43,6 +43,7 @@ beforeEach(() => {
     if (url === '/api/posts/11') return json(POSTGAME_SHOW_DETAIL)
     if (url === '/api/posts/11/raw-payload') return json(RAW_PAYLOAD)
     if (url.includes('publishedFrom=2025-12-31&publishedTo=2025-12-01')) return reversedRangeProblem()
+    if (url.includes('state=UNAVAILABLE')) return json([])
     if (url.startsWith('/api/posts') || url.startsWith('/api/handles/7/posts')) return json([POSTGAME_SHOW])
     return new Response(null, { status: 404 })
   }))
@@ -137,13 +138,24 @@ test.each([
 
     expect(await screen.findByRole('alert')).toHaveTextContent(REVERSED_RANGE_DETAIL)
     expect(screen.queryByRole('button', { name: 'NBA Christmas Day Postgame Show' })).not.toBeInTheDocument()
-    expect(screen.queryByText('No Posts match.')).not.toBeInTheDocument()
+    expect(screen.queryByText('No Posts match these filters.')).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Published to'), { target: { value: '2025-12-31' } })
 
     await screen.findByRole('button', { name: 'NBA Christmas Day Postgame Show' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+test('when no Post matches the filters, the list says so', async () => {
+  render(<PostsBrowser handleId="7" />)
+  await screen.findByRole('button', { name: 'NBA Christmas Day Postgame Show' })
+  expect(screen.queryByText('No Posts match these filters.')).not.toBeInTheDocument()
+
+  fireEvent.change(screen.getByLabelText('State'), { target: { value: 'UNAVAILABLE' } })
+
+  expect(await screen.findByText('No Posts match these filters.')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'NBA Christmas Day Postgame Show' })).not.toBeInTheDocument()
+})
 
 test('Published to offers no day before Published from, and Published from no day after Published to', () => {
   render(<PostsBrowser handleId="7" />)
