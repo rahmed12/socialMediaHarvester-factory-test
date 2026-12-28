@@ -51,6 +51,26 @@ test('shows the Sign in heading and the email and password fields with their aut
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })
 
+test('says which email address to use in a hint right after the Email field\'s label', () => {
+  render(<SignInPage />)
+
+  const hint = screen.getByText('Use the email address your Admin added for you.')
+  expect(hint).toHaveRole('paragraph')
+  expect(hint).toHaveClass('hint')
+  expect(screen.getByLabelText('Email').closest('label')?.nextElementSibling).toBe(hint)
+  expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Use the email address your Admin added for you.')
+})
+
+test('says who to ask for a new password in a hint right after the Password field\'s label', () => {
+  render(<SignInPage />)
+
+  const hint = screen.getByText('Forgot it? Ask your Admin for a new one.')
+  expect(hint).toHaveRole('paragraph')
+  expect(hint).toHaveClass('hint')
+  expect(screen.getByLabelText('Password').closest('label')?.nextElementSibling).toBe(hint)
+  expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Forgot it? Ask your Admin for a new one.')
+})
+
 test('posts the email and password with the CSRF token and opens the app', async () => {
   render(<SignInPage />)
 
@@ -105,12 +125,12 @@ test('says it could not sign in when the server fails without a problem body', a
   expect(screen.queryByText('Wrong email or password.')).not.toBeInTheDocument()
 })
 
-test('says "You have been signed out." as a status after signing out', () => {
+test('says exactly "You are signed out." as a status after signing out', () => {
   window.history.replaceState(null, '', '/login?logout')
 
   render(<SignInPage />)
 
-  expect(screen.getByRole('status')).toHaveTextContent('You have been signed out.')
+  expect(screen.getByRole('status')).toHaveTextContent(/^You are signed out\.$/)
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
@@ -122,5 +142,5 @@ test('renders nothing from the URL as HTML', () => {
   expect(container.querySelector('img, b, script')).toBeNull()
   expect(container.textContent).not.toContain('onerror')
   expect(container.textContent).not.toContain('bold')
-  expect(screen.getByRole('status')).toHaveTextContent(/^You have been signed out\.$/)
+  expect(screen.getByRole('status')).toHaveTextContent(/^You are signed out\.$/)
 })

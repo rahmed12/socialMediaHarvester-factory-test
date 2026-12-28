@@ -24,19 +24,27 @@ export default function SignInPage() {
       <form className="card" aria-labelledby="sign-in-heading" onSubmit={submit}>
         <h1 id="sign-in-heading">Sign in</h1>
         {failed && <p role="alert" className="error">{failed}</p>}
-        {signedOut && !failed && <p role="status" className="notice">You have been signed out.</p>}
+        {signedOut && !failed && <p role="status" className="notice">You are signed out.</p>}
         <label>
           Email
           <input type="email" name="username" autoComplete="username" value={email} required autoFocus
+            aria-describedby="email-hint"
             onChange={(e) => setEmail(e.target.value)} />
         </label>
+        <Hint id="email-hint" text="Use the email address your Admin added for you." />
         <label>
           Password
           <input type="password" name="password" autoComplete="current-password" value={password} required
+            aria-describedby="password-hint"
             onChange={(e) => setPassword(e.target.value)} />
         </label>
+        <Hint id="password-hint" text="Forgot it? Ask your Admin for a new one." />
         <button type="submit" className="primary">Sign in</button>
       </form>
     </main>
   )
+}
+
+function Hint({ id, text }: { id: string; text: string }) {
+  return <p id={id} className="hint">{text}</p>
 }
