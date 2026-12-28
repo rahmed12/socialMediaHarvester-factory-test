@@ -58,6 +58,7 @@ test('says which email address to use in a hint right after the Email field\'s l
   expect(hint).toHaveRole('paragraph')
   expect(hint).toHaveClass('hint')
   expect(screen.getByLabelText('Email').closest('label')?.nextElementSibling).toBe(hint)
+  expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Use the email address your Admin added.')
 })
 
 test('posts the email and password with the CSRF token and opens the app', async () => {
