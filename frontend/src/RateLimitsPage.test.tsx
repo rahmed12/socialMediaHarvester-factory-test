@@ -52,6 +52,27 @@ test('shows used, cap and reserve per Platform and API', async () => {
   }
 })
 
+test('shows what is left of each Rate Limit right after its cap', async () => {
+  render(<RateLimitsPage />)
+
+  const dataApi = await screen.findByRole('row', { name: /YouTube Data API/ })
+  expect(within(dataApi).getAllByRole('cell')[4]).toHaveTextContent('8,766')
+  const headers = within(screen.getByRole('table', { name: 'Rate Limits per API' })).getAllByRole('columnheader')
+  expect(headers.map((header) => header.textContent)).toEqual(['Platform', 'API', 'Used', 'Cap', 'Left', 'Reserve', 'Resets at'])
+})
+
+test('shows nothing left, not a negative number, when more is used than the cap', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => json(url === '/api/rate-limits' ? [{
+    platform: 'youtube', platformName: 'YouTube', api: 'data-api', used: 10500, cap: 10000, reserve: 1000,
+    resetsAt: '2026-01-01T08:00:00Z',
+  }] : [])))
+
+  render(<RateLimitsPage />)
+
+  const dataApi = await screen.findByRole('row', { name: /YouTube Data API/ })
+  expect(within(dataApi).getAllByRole('cell')[4]).toHaveTextContent(/^0$/)
+})
+
 test('draws each Rate Limit\'s use as a bar that turns amber once runs reach the reserve', async () => {
   render(<RateLimitsPage />)
 
